@@ -82,8 +82,12 @@ model = project.models.(modelName).model;
 analysis = project.models.(modelName).analysis.(analysisId);
 FBAflux = analysis.FBA.x;
 GR = analysis.FBA.f;
-minFlux = analysis.FVA.minMaxFluxes.minFlux;
-maxFlux = analysis.FVA.minMaxFluxes.maxFlux;
+
+if isfield(analysis, 'FVA')
+    minFlux = analysis.FVA.minMaxFluxes.minFlux;
+    maxFlux = analysis.FVA.minMaxFluxes.maxFlux;
+end
+
 
 %% Required folders for saving 
 import mlreportgen.report.*
@@ -306,9 +310,14 @@ add(rpt, lineBreak);
 idxEX = startsWith(model.rxns, 'EX_');
 EXrxns = model.rxns(idxEX);
 
-allFluxEX = sortrows(table(EXrxns, FBAflux(idxEX), minFlux(idxEX), maxFlux(idxEX), ...
-    FBAflux(idxEX)/GR, minFlux(idxEX)/GR, maxFlux(idxEX)/GR, ...
-    'VariableNames', {'ReactionID', 'FBA', 'FVAmin', 'FVAmax', 'NormalizedFBA', 'NormalizedFVAmin', 'NormalizedFVAmax'}), 2);
+if isfield(analysis, 'FVA')
+    allFluxEX = sortrows(table(EXrxns, FBAflux(idxEX), minFlux(idxEX), maxFlux(idxEX), ...
+        FBAflux(idxEX)/GR, minFlux(idxEX)/GR, maxFlux(idxEX)/GR, ...
+        'VariableNames', {'ReactionID', 'FBA', 'FVAmin', 'FVAmax', 'NormalizedFBA', 'NormalizedFVAmin', 'NormalizedFVAmax'}), 2);
+else
+    allFluxEX = sortrows(table(EXrxns, FBAflux(idxEX), FBAflux(idxEX)/GR, ...
+        'VariableNames', {'ReactionID', 'FBA', 'NormalizedFBA'}), 2);
+end
 
 % Header
 headerLabels = allFluxEX.Properties.VariableNames;
@@ -348,12 +357,19 @@ if ~isempty(pathwaysOfInterest)
     
             pathwayRxns = findRxnsFromSubSystem(model, pathway);
             idxPathway = find(ismember(model.rxns, pathwayRxns));
-            pathwayFluxes = table(model.rxns(idxPathway), printRxnFormula(model, pathwayRxns, 0), ...
-                FBAflux(idxPathway), minFlux(idxPathway), maxFlux(idxPathway), ...
-                FBAflux(idxPathway)/GR, minFlux(idxPathway)/GR, maxFlux(idxPathway)/GR, ...
-                'VariableNames', {'ReactionID', 'Formula', 'FBA', 'FVAmin', 'FVAmax', ...
-                'NormalizedFBA', 'NormalizedFVAmin', 'NormalizedFVAmax'});
             
+            if isfield(analysis, 'FVA')
+                pathwayFluxes = table(model.rxns(idxPathway), printRxnFormula(model, pathwayRxns, 0), ...
+                    FBAflux(idxPathway), minFlux(idxPathway), maxFlux(idxPathway), ...
+                    FBAflux(idxPathway)/GR, minFlux(idxPathway)/GR, maxFlux(idxPathway)/GR, ...
+                    'VariableNames', {'ReactionID', 'Formula', 'FBA', 'FVAmin', 'FVAmax', ...
+                    'NormalizedFBA', 'NormalizedFVAmin', 'NormalizedFVAmax'});
+            else
+                pathwayFluxes = table(model.rxns(idxPathway), printRxnFormula(model, pathwayRxns, 0), ...
+                    FBAflux(idxPathway), FBAflux(idxPathway)/GR, ...
+                    'VariableNames', {'ReactionID', 'Formula', 'FBA', 'NormalizedFBA'});
+            end
+
             % Pathway Flux Sum 
             % with FBA
             fluxSumFBA = computeFluxSum(model, analysis, 'FBA', 'pathway', pathway);
@@ -460,10 +476,15 @@ if ~isempty(metsOfInterest)
             %idxMets = find(ismember(model.mets, matchedMets)); % for Flux Sum
             
             % FBA/FVA for reactions associated with the metabolite
-            metFluxes = table(model.rxns(idxMetsRxns), printRxnFormula(model, metsRxns, 0), FBAflux(idxMetsRxns),...
-                minFlux(idxMetsRxns), maxFlux(idxMetsRxns), ...
-                FBAflux(idxMetsRxns)/GR, minFlux(idxMetsRxns)/GR, maxFlux(idxMetsRxns)/GR, ...
-                'VariableNames', {'ReactionID', 'Formula', 'FBA', 'FVAmin', 'FVAmax', 'NormalizedFBA', 'NormalizedFVAmin', 'NormalizedFVAmax'});
+            if isfield(analysis, 'FVA')
+                metFluxes = table(model.rxns(idxMetsRxns), printRxnFormula(model, metsRxns, 0), FBAflux(idxMetsRxns),...
+                    minFlux(idxMetsRxns), maxFlux(idxMetsRxns), ...
+                    FBAflux(idxMetsRxns)/GR, minFlux(idxMetsRxns)/GR, maxFlux(idxMetsRxns)/GR, ...
+                    'VariableNames', {'ReactionID', 'Formula', 'FBA', 'FVAmin', 'FVAmax', 'NormalizedFBA', 'NormalizedFVAmin', 'NormalizedFVAmax'});
+            else
+                metFluxes = table(model.rxns(idxMetsRxns), printRxnFormula(model, metsRxns, 0), FBAflux(idxMetsRxns),...
+                    FBAflux(idxMetsRxns)/GR, 'VariableNames', {'ReactionID', 'Formula', 'FBA', 'NormalizedFBA'});
+            end
 
             % Metabolite Flux Sum 
             % with FBA
