@@ -88,7 +88,7 @@ function validModels = checkStructureForSingleModelAnalysis(project, modelList)
             fprintf(' - %s', invalidModels{:});
         end
 
-        error('Structure validation failed.');
+        error('Structure validation failed. None of the models specified as input of singleModelAnalysis can be found in the project structure given.');
     end
 
     disp('Structure OK: all models are present and valid.');
