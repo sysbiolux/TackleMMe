@@ -174,7 +174,7 @@ for i = startIdx:numel(modelList)
     % Checkpoint: save after each successful model
     newCheckPointFileName = strcat(string(datetime('now', 'Format','yyyyMMddHHmm')), "_checkpoint.mat");
     if saveCheckpoint
-        save(cnewCheckPointFileName, 'project', 'i', '-v7.3');
+        save(newCheckPointFileName, 'project', 'i', '-v7.3');
         fprintf('Checkpoint saved (model %d/%d)\n', i, numel(modelList));
     end
     % End checkpoint save
