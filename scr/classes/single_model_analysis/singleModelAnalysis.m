@@ -1,4 +1,4 @@
-function project = singleModelAnalysis(project, parameterTable, modelList, analyses, saveCheckpoint, resumeFromCheckpoint)
+function project = singleModelAnalysis(project, parameterTable, modelList, analyses, saveCheckpoint, resumeFromCheckpoint,checkpointFileName)
 % Runs analyses on one or multiple models and stores results.
 %
 % This function performs one or several analyses on each model in the
@@ -19,6 +19,8 @@ function project = singleModelAnalysis(project, parameterTable, modelList, analy
 %       model. Default: true.
 %   resumeFromCheckpoint (logical): Whether to resume from the last
 %       saved checkpoint. Default: false.
+%   resumeFromCheckpoint (string): Specify the checkpoint file name you
+%       want to resume from. Default: empty string.
 %
 % Returns:
 %   project (struct): The input project with an analysis field added
@@ -55,6 +57,7 @@ arguments
     analyses cell {mustBeVectorOrEmpty} = {}
     saveCheckpoint logical = true
     resumeFromCheckpoint logical = false
+    checkpointFileName string =""
 end
 
 %% Check the structure of project
@@ -103,11 +106,27 @@ if any("loopless" == analyses) && ~any("sampling" == analyses)
 end
 
 % Checkpoint: optionally resume from last saved model
-checkpointFile = 'singleModelAnalysis_checkpoint.mat';
+checkpointFile = checkpointFileName;
 startIdx = 1;
 
 if resumeFromCheckpoint && exist(checkpointFile, 'file')
     loaded = load(checkpointFile);
+    % check that the checkpoint loaded entails the same models!
+    loadedModelNames = fieldnames(loaded.project.models);
+    projectModelNames = fieldnames(project.models);
+    for modelCount=1:loaded.i
+        if ~strcmp(loadedModelNames{modelCount}, projectModelNames{modelCount})
+            error('The project in the loaded checkpoint and the current project you are working on are not the same. Choose a different checkpoint file to load.')
+        else
+            loadedmodel = loaded.project.models.(loadedModelNames{modelCount}).model;
+            projectmodel = project.models.(loadedModelNames{modelCount}).model;
+            if ~isequal(projectmodel.rxns, loadedmodel.rxns)
+                error('The models in the loaded checkpoint have the same name but not the same rxns inside. Choose a different checkpoint file to load.')
+            end
+        end
+
+    end
+    %
     project = loaded.project;
     startIdx = loaded.i + 1;
     if startIdx <= numel(modelList)
@@ -153,8 +172,9 @@ for i = startIdx:numel(modelList)
     end
 
     % Checkpoint: save after each successful model
+    newCheckPointFileName = strcat(string(datetime('now', 'Format','yyyyMMddHHmm')), "_checkpoint.mat");
     if saveCheckpoint
-        save(checkpointFile, 'project', 'i', '-v7.3');
+        save(cnewCheckPointFileName, 'project', 'i', '-v7.3');
         fprintf('Checkpoint saved (model %d/%d)\n', i, numel(modelList));
     end
     % End checkpoint save
@@ -162,8 +182,8 @@ for i = startIdx:numel(modelList)
 end
 
 %% Checkpoint: clean up if all models completed
-if saveCheckpoint && exist(checkpointFile, 'file')
-    delete(checkpointFile);
+if saveCheckpoint && exist(newCheckPointFileName, 'file')
+    delete(newCheckPointFileName);
     fprintf('All models analyzed — checkpoint deleted.');
 end
 

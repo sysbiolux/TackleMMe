@@ -20,6 +20,9 @@ if isempty(objFunction)
     error('Parameter "objFunction" not found in the parameter table.');
     %return
 else
+    if ~any(strcmp(model.rxns,objFunction))
+        error('The objective function set in the default settings file defined as an input for the singleModelAnalysis function is not inside the model. Make sure that your objective function is exsistent in all models in the project.')
+    end
     model = changeObjective(model, objFunction);        
 end
 
