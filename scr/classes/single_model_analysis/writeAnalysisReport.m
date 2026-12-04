@@ -267,7 +267,7 @@ if isfield(project.models.(modelName).settings, 'medium')
                 mediumShort.Flux_mmol_gDW_h = medium.Flux_mmol_gDW_h;
             end
         elseif isequal(modelRef, "HumanGEM") && all(ismember(["Mets_HumanGEM", "ExRxns_HumanGEM", "Concentration_uM"], medium.Properties.VariableNames))
-            mediumShort = medium(:, ["Mets_HumanGEM","ExRxns_HumanGEM","Concentration_uM"]);
+            mediumShort = medium(:, ["Mets_HumanGEM","ExRxns_Recon3D","ExRxns_HumanGEM","Concentration_uM"]);
             if ismember("Flux_mmol_gDW_h", medium.Properties.VariableNames)
                 mediumShort.Flux_mmol_gDW_h = medium.Flux_mmol_gDW_h;
             end
@@ -310,14 +310,15 @@ add(rpt, lineBreak);
 idxEX = find(findExcRxns(model));
 %idxEX = startsWith(model.rxns, 'EX_');
 EXrxns = model.rxns(idxEX);
+EXrxnsNames = model.rxnNames(idxEX);
 
 if isfield(analysis, 'FVA')
-    allFluxEX = sortrows(table(EXrxns, FBAflux(idxEX), minFlux(idxEX), maxFlux(idxEX), ...
+    allFluxEX = sortrows(table(EXrxns,EXrxnsNames, FBAflux(idxEX), minFlux(idxEX), maxFlux(idxEX), ...
         FBAflux(idxEX)/GR, minFlux(idxEX)/GR, maxFlux(idxEX)/GR, ...
-        'VariableNames', {'ReactionID', 'FBA', 'FVAmin', 'FVAmax', 'NormalizedFBA', 'NormalizedFVAmin', 'NormalizedFVAmax'}), 2);
+        'VariableNames', {'ReactionID','ReactionName', 'FBA', 'FVAmin', 'FVAmax', 'NormalizedFBA', 'NormalizedFVAmin', 'NormalizedFVAmax'}), 2);
 else
-    allFluxEX = sortrows(table(EXrxns, FBAflux(idxEX), FBAflux(idxEX)/GR, ...
-        'VariableNames', {'ReactionID', 'FBA', 'NormalizedFBA'}), 2);
+    allFluxEX = sortrows(table(EXrxns,EXrxnsNames, FBAflux(idxEX), FBAflux(idxEX)/GR, ...
+        'VariableNames', {'ReactionID','ReactionName', 'FBA', 'NormalizedFBA'}), 2);
 end
 
 % Header
@@ -360,15 +361,15 @@ if ~isempty(pathwaysOfInterest)
             idxPathway = find(ismember(model.rxns, pathwayRxns));
             
             if isfield(analysis, 'FVA')
-                pathwayFluxes = table(model.rxns(idxPathway), printRxnFormula(model, pathwayRxns, 0), ...
+                pathwayFluxes = table(model.rxns(idxPathway),model.rxnNames(idxPathway), printRxnFormula(model, pathwayRxns, 0), ...
                     FBAflux(idxPathway), minFlux(idxPathway), maxFlux(idxPathway), ...
                     FBAflux(idxPathway)/GR, minFlux(idxPathway)/GR, maxFlux(idxPathway)/GR, ...
-                    'VariableNames', {'ReactionID', 'Formula', 'FBA', 'FVAmin', 'FVAmax', ...
+                    'VariableNames', {'ReactionID','ReactionName', 'Formula', 'FBA', 'FVAmin', 'FVAmax', ...
                     'NormalizedFBA', 'NormalizedFVAmin', 'NormalizedFVAmax'});
             else
-                pathwayFluxes = table(model.rxns(idxPathway), printRxnFormula(model, pathwayRxns, 0), ...
+                pathwayFluxes = table(model.rxns(idxPathway),model.rxnNames(idxPathway), printRxnFormula(model, pathwayRxns, 0), ...
                     FBAflux(idxPathway), FBAflux(idxPathway)/GR, ...
-                    'VariableNames', {'ReactionID', 'Formula', 'FBA', 'NormalizedFBA'});
+                    'VariableNames', {'ReactionID','ReactionName', 'Formula', 'FBA', 'NormalizedFBA'});
             end
 
             % Pathway Flux Sum 
@@ -460,8 +461,21 @@ if ~isempty(metsOfInterest)
     for i = 1:numel(metsOfInterest)
         
         met = metsOfInterest{i};
-        pattern = ['^', met, '\['];
+        
+        if isequal(modelRef, "Recon3D")
+            pattern = ['^', met, '\['];
+        else
+            pattern = ['^', met,'(.)*','$'];
+        end
+        
         idx = ~cellfun('isempty', regexp(model.mets, pattern, 'once'));
+        idxmetNames = ~cellfun('isempty', regexp(model.metNames, pattern, 'once'));
+
+        if sum(idx) < sum(idxmetNames)
+            idx = idxmetNames;
+        end
+
+
         matchedMets = model.mets(idx);
         
         if ~isempty(matchedMets)
@@ -478,13 +492,13 @@ if ~isempty(metsOfInterest)
             
             % FBA/FVA for reactions associated with the metabolite
             if isfield(analysis, 'FVA')
-                metFluxes = table(model.rxns(idxMetsRxns), printRxnFormula(model, metsRxns, 0), FBAflux(idxMetsRxns),...
+                metFluxes = table(model.rxns(idxMetsRxns),model.rxnNames(idxMetsRxns), printRxnFormula(model, metsRxns, 0), FBAflux(idxMetsRxns),...
                     minFlux(idxMetsRxns), maxFlux(idxMetsRxns), ...
                     FBAflux(idxMetsRxns)/GR, minFlux(idxMetsRxns)/GR, maxFlux(idxMetsRxns)/GR, ...
-                    'VariableNames', {'ReactionID', 'Formula', 'FBA', 'FVAmin', 'FVAmax', 'NormalizedFBA', 'NormalizedFVAmin', 'NormalizedFVAmax'});
+                    'VariableNames', {'ReactionID', 'ReactionName','Formula', 'FBA', 'FVAmin', 'FVAmax', 'NormalizedFBA', 'NormalizedFVAmin', 'NormalizedFVAmax'});
             else
-                metFluxes = table(model.rxns(idxMetsRxns), printRxnFormula(model, metsRxns, 0), FBAflux(idxMetsRxns),...
-                    FBAflux(idxMetsRxns)/GR, 'VariableNames', {'ReactionID', 'Formula', 'FBA', 'NormalizedFBA'});
+                metFluxes = table(model.rxns(idxMetsRxns),model.rxnNames(idxMetsRxns), printRxnFormula(model, metsRxns, 0), FBAflux(idxMetsRxns),...
+                    FBAflux(idxMetsRxns)/GR, 'VariableNames', {'ReactionID','ReactionName', 'Formula', 'FBA', 'NormalizedFBA'});
             end
 
             % Metabolite Flux Sum 
