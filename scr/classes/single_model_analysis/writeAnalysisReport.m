@@ -307,7 +307,8 @@ add(rpt, p);
 add(rpt, lineBreak);
 
 % Exchangers
-idxEX = startsWith(model.rxns, 'EX_');
+idxEX = find(findExcRxns(model));
+%idxEX = startsWith(model.rxns, 'EX_');
 EXrxns = model.rxns(idxEX);
 
 if isfield(analysis, 'FVA')
