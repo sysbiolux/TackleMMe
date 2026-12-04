@@ -20,15 +20,30 @@ fluxSumType   = string(fluxSumType);
 mustBeMember(analysisType, ["FBA","sampling"])
 mustBeMember(fluxSumType, ["metabolite","pathway"])
 
+modelRef = "Recon3D";
+if sum(cell2mat(regexp(model.mets,"MAM.*", "start"))) > length(model.rxns)*0.5
+    modelRef = "HumanGem";
+end
+
 %% Get indices of rxns
 
 if fluxSumType == "metabolite"
-    pattern = ['^', interestName, '\['];
+    if isequal(modelRef, "Recon3D")
+        pattern = ['^',  interestName, '\['];
+    else
+        pattern = ['^',  interestName,'(.)*','$'];
+    end
+        
     idx = ~cellfun('isempty', regexp(model.mets, pattern, 'once'));
+    idxmetNames = ~cellfun('isempty', regexp(model.metNames, pattern, 'once'));
+
+    if sum(idx) < sum(idxmetNames)
+        idx = idxmetNames;
+    end
     matchedMets = model.mets(idx);
     [metsRxns, ~] = findRxnsFromMets(model, matchedMets);
     idxRxns = ismember(model.rxns, metsRxns); % indices of rxns associated with met of interest
-    idxMets = ismember(model.mets, matchedMets); % indices in S of the mets of interest (several compartments)
+    idxMets = idx; 
 else % fluxSumType = pathway
     % list of rxns associated with the pathway of interest
     pathwayRxns = findRxnsFromSubSystem(model, interestName);
@@ -55,12 +70,13 @@ if analysisType == "FBA"
     % Formatting the output table
     if fluxSumType == "metabolite"
         fluxSum.Metabolite = matchedMets;
+        fluxSum.MetaboliteName = model.metNames(idxMets);
         fluxSum.FluxSumPositiveFBA = fluxesSumPos(idxMets);
         fluxSum.FluxSumNegativeFBA = fluxesSumNeg(idxMets);
     else % fluxSumType = pathway
         fluxSum.Pathway = interestName;
-        fluxSum.FluxSumPositiveFBA = sum(fluxesSumPos); % sum the rows = sum of the fluxes that go through all the reactions of the pathway
-        fluxSum.FluxSumNegativeFBA = sum(fluxesSumNeg);
+        fluxSum.FluxSumFBA = sum(abs(filteredFBA)); %sum(fluxesSumPos); % sum the rows = sum of the fluxes that go through all the reactions of the pathway
+        %fluxSum.FluxSumNegativeFBA = %sum(fluxesSumNeg);
     end
 
 else
@@ -98,11 +114,11 @@ else
         fluxSum.MaxFluxSumNegative = max(allFluxesSumNeg(idxMets), [], 2);
     else % fluxSumType = pathway
         fluxSum.Pathway = interestName;
-        fluxSum.AverageFluxSumPositive = mean(sum(allFluxesSumPos, 1)); % sum the rows = sum of the fluxes that go through all the reactions of the pathway
-        fluxSum.MinFluxSumPositive = min(sum(allFluxesSumPos, 1));
-        fluxSum.MaxFluxSumPositive = max(sum(allFluxesSumPos, 1));
-        fluxSum.AverageFluxSumNegative = mean(sum(allFluxesSumNeg, 1));
-        fluxSum.MinFluxSumNegative = min(sum(allFluxesSumNeg, 1));
-        fluxSum.MaxFluxSumNegative = max(sum(allFluxesSumNeg, 1));
+        fluxSum.AverageFluxSum = mean(sum(allFluxesSumPos, 1)); % sum the rows = sum of the fluxes that go through all the reactions of the pathway
+        fluxSum.MinFluxSum = min(sum(allFluxesSumPos, 1));
+        fluxSum.MaxFluxSum = max(sum(allFluxesSumPos, 1));
+        %fluxSum.AverageFluxSumNegative = mean(sum(allFluxesSumNeg, 1));
+        %fluxSum.MinFluxSumNegative = min(sum(allFluxesSumNeg, 1));
+        %fluxSum.MaxFluxSumNegative = max(sum(allFluxesSumNeg, 1));
     end
 end
