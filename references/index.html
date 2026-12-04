@@ -3280,7 +3280,8 @@ IDs are matched using a prefix pattern (e.g. 'glc_D' matches 'glc_D[e]').</p>
 <span class="normal">587</span>
 <span class="normal">588</span>
 <span class="normal">589</span>
-<span class="normal">590</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">function</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nf">writeAnalysisReport</span><span class="p">(</span>project, modelName, analysisId, varargin<span class="p">)</span>
+<span class="normal">590</span>
+<span class="normal">591</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">function</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nf">writeAnalysisReport</span><span class="p">(</span>project, modelName, analysisId, varargin<span class="p">)</span>
 <span class="c">% Generates a PDF report summarizing analysis results.</span>
 <span class="c">%</span>
 <span class="c">% This function creates a PDF report for a single analysis run, including</span>
@@ -3589,7 +3590,8 @@ IDs are matched using a prefix pattern (e.g. 'glc_D' matches 'glc_D[e]').</p>
 <span class="nb">add</span><span class="p">(</span><span class="n">rpt</span><span class="p">,</span><span class="w"> </span><span class="n">lineBreak</span><span class="p">);</span>
 
 <span class="c">% Exchangers</span>
-<span class="n">idxEX</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">startsWith</span><span class="p">(</span><span class="n">model</span><span class="p">.</span><span class="n">rxns</span><span class="p">,</span><span class="w"> </span><span class="s">'EX_'</span><span class="p">);</span>
+<span class="n">idxEX</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">find</span><span class="p">(</span><span class="n">findExcRxns</span><span class="p">(</span><span class="n">model</span><span class="p">));</span>
+<span class="c">%idxEX = startsWith(model.rxns, 'EX_');</span>
 <span class="n">EXrxns</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">model</span><span class="p">.</span><span class="n">rxns</span><span class="p">(</span><span class="n">idxEX</span><span class="p">);</span>
 
 <span class="k">if</span><span class="w"> </span><span class="nb">isfield</span><span class="p">(</span><span class="n">analysis</span><span class="p">,</span><span class="w"> </span><span class="s">'FVA'</span><span class="p">)</span>
