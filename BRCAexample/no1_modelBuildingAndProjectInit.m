@@ -13,17 +13,17 @@ feature astheightlimit 2000;
 
 %% DEFINE DATA FOLDER AND ADD IT TO THE PATH
 
-dataPath = "local/absPath/to/data";
-addpath(genpath(dataPath))
+dataPath = "absolute/Path/to/data/";
+
 
 %% LOADING EXAMPLE WORKSPACE
 
-brca_matrix = readtable("brca_matrix.csv", 'ReadRowNames', true, 'VariableNamingRule', 'preserve');
-samples_metadata = readtable("samples_metadata.csv", 'ReadRowNames', true, 'VariableNamingRule', 'preserve');
-gene_metadata = readtable("gene_metadata.csv", 'ReadRowNames', true, 'VariableNamingRule', 'preserve');
-origModel = load('Recon3D.mat').Recon3D;
-dico = load('dico.mat').dico;
-medium = readtable('RPMI1640.tsv', 'FileType', 'text', 'Delimiter', '\t');
+brca_matrix = readtable(dataPath + "tcga_brca_fpkm_matrix.csv", 'ReadRowNames', true, 'VariableNamingRule', 'preserve');
+samples_metadata = readtable(dataPath + "tcga_brca_fpkm_samples_metadata.csv", 'ReadRowNames', true, 'VariableNamingRule', 'preserve');
+gene_metadata = readtable(dataPath + "tcga_brca_fpkm_gene_metadata.csv", 'ReadRowNames', true, 'VariableNamingRule', 'preserve');
+origModel = load(dataPath + "Recon3D.mat").model;
+dico = load(dataPath + "dico.mat").dico;
+medium = readtable(dataPath + "RPMI1640.tsv", 'FileType', 'text', 'Delimiter', '\t');
 % in case any of these lines throw an error, ensure that the download was
 % succesful and check whether the issue can be resolved by pulling again
 % from the git repository/downloading the files again from zenodo
@@ -218,5 +218,6 @@ paramsConsistentMediumConstrainedModel.dico = dico;
 paramsConsistentMediumConstrainedModel.mediumComposition = medium;
 BRCAProject = addModelsToProject(BRCAProject, {paramsConsistentMediumConstrainedModel});
 
-save(dataPath + filesep + "BRCAProjectNo1.mat", 'BRCAProject')
+save(dataPath + "20261210_BRCAProjectNo1.mat", 'BRCAProject')
+save(dataPath + "20261210_workspaceTutoNo1.mat", '-v7.3')
 
