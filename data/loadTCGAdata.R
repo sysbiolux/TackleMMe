@@ -1,7 +1,7 @@
 if (!require("BiocManager", quietly = TRUE))
   install.packages("BiocManager")
 
-BiocManager::install("TCGAbiolinks")
+#BiocManager::install("TCGAbiolinks")
 
 library(SummarizedExperiment)
 library(tidyverse)
@@ -9,14 +9,15 @@ library(DESeq2)
 library(TCGAbiolinks)
 
 # getting clinical data for TCGA-BRCA cohort -------------------
-clinical_brca <- GDCquery_clinic("TCGA-BRCA")
+project_name <- "TCGA-BRCA"
+clinical_brca <- GDCquery_clinic(project_name)
 table(clinical_brca$ajcc_pathologic_stage)
 
 # get gene expression data -----------
 
 # build a query to get gene expression data for entire cohort
 query_brca_all = GDCquery(
-  project = "TCGA-BRCA",
+  project = project_name,
   data.category = "Transcriptome Profiling", # parameter enforced by GDCquery
   experimental.strategy = "RNA-Seq",
   workflow.type = "STAR - Counts",
@@ -40,8 +41,8 @@ coldata <- as.data.frame(colData(tcga_brca_data))
 # remove list columns
 coldata_clean <- coldata[, !sapply(coldata, is.list)]
 
-write.csv(brca_matrix, "C:/Users/vanille.lejal/OneDrive - University of Luxembourg/Documents/TT/fastcore_workflow/scr/dataForTesting/brca_matrix.csv", row.names = TRUE)
-write.csv(coldata_clean, "C:/Users/vanille.lejal/OneDrive - University of Luxembourg/Documents/TT/fastcore_workflow/scr/dataForTesting/samples_metadata.csv", row.names = TRUE)
-write.csv(gene_metadata, "C:/Users/vanille.lejal/OneDrive - University of Luxembourg/Documents/TT/fastcore_workflow/scr/dataForTesting/gene_metadata.csv", row.names = TRUE)
+write.csv(brca_matrix, "tcga_brca_fpkm_matrix.csv", row.names = TRUE)
+write.csv(coldata_clean, "tcga_brca_fpkm_samples_metadata.csv", row.names = TRUE)
+write.csv(gene_metadata, "tcga_brca_fpkm_gene_metadata.csv", row.names = TRUE)
 
 
