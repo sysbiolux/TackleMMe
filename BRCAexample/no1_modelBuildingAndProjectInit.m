@@ -13,7 +13,7 @@ feature astheightlimit 2000;
 
 %% DEFINE DATA FOLDER AND ADD IT TO THE PATH
 
-dataPath = "/Users/leonie.thomas/Documents/fastcore_workflow_with_vanille/data/";
+dataPath = "absolute/Path/to/Data/";
 
 
 %% LOADING EXAMPLE WORKSPACE
