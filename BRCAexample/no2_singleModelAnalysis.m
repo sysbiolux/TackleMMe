@@ -25,15 +25,14 @@ feature astheightlimit 2000;
 %% DEFINE DATA FOLDER AND ADD IT TO THE PATH
 
 dataPath = "local/absPath/to/data";
-addpath(genpath(dataPath))
 
 %% LOADING PROJECT AND PARAMETERS FOR ANALYSIS
-load('BRCAProjectNo1.mat'); % available in https://zenodo.org/records/22209352?preview=1&token=eyJhbGciOiJIUzUxMiJ9.eyJpZCI6IjRjYzNkNDQ5LTQxNjUtNGI0Yy05NTUwLTBkMWVmYWMzNTQ0ZSIsImRhdGEiOnt9LCJyYW5kb20iOiJjMjE1ZmEyMTAwODRlNWMyNzBkYjZhNTU2NGUwYzVhNiJ9.puAZhYmsSncp1HasCN-igfMabHyGzJJW3ZAlou2d76_lICZ5vHo3wJmytpqy0bRFITK441eD9SaHTr2lZEgq5g
+load(dataPath + "BRCAProjectNo1.mat"); % available in https://zenodo.org/records/22209352?preview=1&token=eyJhbGciOiJIUzUxMiJ9.eyJpZCI6IjRjYzNkNDQ5LTQxNjUtNGI0Yy05NTUwLTBkMWVmYWMzNTQ0ZSIsImRhdGEiOnt9LCJyYW5kb20iOiJjMjE1ZmEyMTAwODRlNWMyNzBkYjZhNTU2NGUwYzVhNiJ9.puAZhYmsSncp1HasCN-igfMabHyGzJJW3ZAlou2d76_lICZ5vHo3wJmytpqy0bRFITK441eD9SaHTr2lZEgq5g
 defaultParametersAnalysis = readInParamTable('defaultParametersTable.csv');
 
 %% PERFORMING ANALYSIS
 % can take time depending on what's asked (especially (loopless) sampling))
-wantedAnalyses = {'FBA', 'FVA'};
+wantedAnalyses = {'FBA', 'FVA', 'sampling'};
 analyzedModels = {'Control', 'StageI', 'StageII', 'StageIV'};
 
 % this is the most time consuming function in this script, depending on
@@ -41,10 +40,10 @@ analyzedModels = {'Control', 'StageI', 'StageII', 'StageIV'};
 % calculated
 % for sampling, or loopless this can take hours (highly depending on how
 % many samples are drawn) 
-BRCAProject = singleModelAnalysis(BRCAProject, defaultParametersAnalysis, analyzedModels, wantedAnalyses, 1, 1);
+BRCAProject = singleModelAnalysis(BRCAProject, defaultParametersAnalysis, analyzedModels, wantedAnalyses, 1, 0);
 
-
-save BRCAProjectNo2.mat BRCAProject
+save(dataPath + "20261210_BRCATypesampleProjectNo2.mat",'BRCAProject')
+save(dataPath + "20261210_TypeBRCAsampleworkspaceTutoNo2.mat", '-v7.3')
 
 %% GENERATING A REPORT
 % List of wanted pathways for the report
