@@ -12,14 +12,15 @@ feature astheightlimit 2000;
 
 %% DEFINE DATA FOLDER AND ADD IT TO THE PATH
 
-dataPath = "local/absPath/to/data";
-addpath(genpath(dataPath))
+packagePath =  "absolute/Path/to/TackleMMe/"
+dataPath = packagePath + "/pathToDataInTackleMMe/";
+addpath(genpath(packagePath))
 
 %% LOADING PROJECT AND PARAMETERS FOR ANALYSIS
 load(dataPath + filesep +'BRCAProjectNo2.mat') % available in https://zenodo.org/records/22209352?preview=1&token=eyJhbGciOiJIUzUxMiJ9.eyJpZCI6IjRjYzNkNDQ5LTQxNjUtNGI0Yy05NTUwLTBkMWVmYWMzNTQ0ZSIsImRhdGEiOnt9LCJyYW5kb20iOiJjMjE1ZmEyMTAwODRlNWMyNzBkYjZhNTU2NGUwYzVhNiJ9.puAZhYmsSncp1HasCN-igfMabHyGzJJW3ZAlou2d76_lICZ5vHo3wJmytpqy0bRFITK441eD9SaHTr2lZEgq5g
 
 %% COMPUTING THE COMPARISON
-modelsToCompare = {'Control', 'StageI', 'StageII', 'StageIV'};
+modelsToCompare = {'Control','LumB',  'LumA','Her2', 'Basal'};
 [BRCAProject, analysisIDs] = chooseActiveAnalysis(BRCAProject, modelsToCompare); % by default, the most recent analyses will be chosen
 
 % choose a specific analysis, in case more than one analysis were run and
@@ -39,7 +40,8 @@ rmpath("local/absPath/to/cobratoolbox/papers/2025_bioenergeticPD")
 
 [BRCAProject, comparisonName] = modelComparison(BRCAProject, modelsToCompare, referenceModel, compID, comparisonList);
 
-save BRCAProjectNo3.mat BRCAProject
+save(dataPath + "20261210_BRCATypeProjectNo3.mat",'BRCAProject', '-v7.3')
+save(dataPath + "20261210_BRCATypeworkspaceTutoNo3.mat", '-v7.3')
 
 %% Showing the Default figures generated during comparison 
 
