@@ -253,21 +253,11 @@ if any(strcmp(toPerform, 'kld'))
         samplingMatrix = [];
     end
 
-    changeCobraSolverParams('LP','feasTol',1e-5);
-    FBA = optimizeCbModel(model, "max");
-    boundSampling = FBA.f * params.objThreshold;
-    disp("Setting the rxn bounds for the biomassRxn to objThreshold percent of the optimum")
-    model = changeRxnBounds(model, objFunction, boundSampling, 'l'); % 0.9 usually
-
-    if any(strcmp(toPerform, 'FVA'))
-        model.lb = FVA.minFlux; % constraining the sampling space by the FVA boundaries helps
-        model.ub = FVA.maxFlux; % but that means that the threshold for the FVA is autoomatically applied to the sampling
-    end
-    
+        
     [kldMatrix,...
         pValueKld,samplingSets,setLabels,fdr] = performKLDivergenceAnalysis(model,samplingMatrix,...
-                                                 'nPointsReturned',params.nPointsReturned,'numberOfIndSamplings',params.numberOfIndSamplings);
-    
+    									    'nPointsReturned',params.nPointsReturned,'numberOfIndSamplings',params.numberOfIndSamplings,'optPercentage',params.objThreshold*100);
+ 
     project.models.(modelName).analysis.(id).kld.samplingSets = samplingSets;
     project.models.(modelName).analysis.(id).kld.setLabels = setLabels;
     project.models.(modelName).analysis.(id).kld.kldMatrix = kldMatrix;
