@@ -76,6 +76,7 @@ function [kdl_matrix,p_value_kdl,sampling_setsMatrix,setLabels,fdr] = performKLD
             options.nStepsPerPoint =2000
             options.toRound =1
             options.numberOfIndSamplings =10
+            options.optPercentage
         end
         maxWorkers = parcluster('local').NumWorkers;
         disp("How many workers do I have ?")
@@ -91,13 +92,18 @@ function [kdl_matrix,p_value_kdl,sampling_setsMatrix,setLabels,fdr] = performKLD
         pairCell = num2cell(pairs, 2); % use as an input for arrayfun to run over all possible pairs between the n sets choosen
         pairwiseKdl = cell(length(pairs),1);
 
-        delete(gcp('nocreate'))
-        parpool(options.numParallelWorkers);
-        for x=1:numel(pairCell)            
+        % parpool(options.numParallelWorkers);
+        % 
+        % % Initialize COBRA Toolbox on all workers
+        % pctRunOnAll initCobraToolbox(false,'agent');
+        % pctRunOnAll changeCobraSolver('gurobi');
+        % pctRunOnAll getCobraSolver('LP');
+        parfor x=1:numel(pairCell)     
+            display(x);
             pairwiseKdl{x} = getKldValuePairs(sampling_sets{pairCell{x}(1),1},sampling_sets{pairCell{x}(2),1});                          
         end
         pairwiseKdl = cell2mat(pairwiseKdl)'; 
-        save('temp.mat'); % storing working env for debugging
+        %save('temp.mat'); % storing working env for debugging
         %load('temp.mat')
         
         if ~isempty(samplingMatrix)
@@ -105,8 +111,8 @@ function [kdl_matrix,p_value_kdl,sampling_setsMatrix,setLabels,fdr] = performKLD
             pairCell_samplingMatrix = num2cell((1:options.numberOfIndSamplings)');
             pairwiseKdl_samplingMatrix = cell(options.numberOfIndSamplings,1);
 
-            delete(gcp('nocreate'))
-            parpool(options.numParallelWorkers);
+            % delete(gcp('nocreate'))
+            % parpool(options.numParallelWorkers);
             parfor x=1:numel(pairCell_samplingMatrix)            
                 pairwiseKdl_samplingMatrix{x} = getKldValuePairs(sampling_sets{pairCell_samplingMatrix{x}(1),1},samplingMatrix);                          
             end
@@ -155,33 +161,43 @@ function [kdl_matrix,p_value_kdl,sampling_setsMatrix,setLabels,fdr] = performKLD
         % end
 
         kdl_matrix = pairwiseKdl;
-
-
-
+        delete(gcp('nocreate'))
 end
 
 
-function [samples] = runChrrSampling(model,options,numberOfIndSamplings,numParallelWorkers);
+function samples = runChrrSampling(model, options, ...
+    numberOfIndSamplings, numParallelWorkers)
+
     arguments
-    model
-    options
-    numberOfIndSamplings
-    numParallelWorkers =3
+        model
+        options
+        numberOfIndSamplings
+        numParallelWorkers = 3
     end
-    
-    samples = cell(numberOfIndSamplings,1); 
-    delete(gcp('nocreate'))
-    parpool(numParallelWorkers); % 3 workers should be available on every laptop theoretically
-    parfor x = 1:numberOfIndSamplings 
-        pause(30*x); % permits the different loops to go into the cobra directory at the same time and init, 
-        % doing it at the exact parallel causes issues & the script to crash
-        initCobraToolbox(false) 
-        changeCobraSolver("gurobi")
-        
-        %%%% IMPORTANT, never remove the random seed from the sampling!!!
-        rng(randi([1, 1000])); % random seed to get different samples
-        %%%% --------------------------
-        sampleFile =  char(string(datetime("now", "Format", "yyyyMMdd_HHmm")));
-        [~, samples{x}] = sampleCbModel(model, sampleFile,  'CHRR', options);
+
+    samples = cell(numberOfIndSamplings,1);
+
+    % Start parallel pool
+    delete(gcp('nocreate'));
+    parpool(numParallelWorkers);
+
+    %Initialize COBRA Toolbox on all workers
+    pctRunOnAll initCobraToolbox(false,'agent');
+    pctRunOnAll changeCobraSolver('gurobi');
+    pctRunOnAll getCobraSolver('LP');
+
+    parfor x = 1:numberOfIndSamplings
+
+        % Independent random stream for each iteration
+        stream = RandStream('mrg32k3a', 'Seed', 1);
+        stream.Substream = x;
+        RandStream.setGlobalStream(stream);
+
+        % Unique filename for each sampling
+        sampleFile = sprintf('CHRR_sample_%d', x);
+
+        [~, samples{x}] = sampleCbModel( ...
+            model, sampleFile, 'CHRR', options);
+
     end
 end
