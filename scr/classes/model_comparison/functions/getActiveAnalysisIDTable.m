@@ -11,11 +11,16 @@ function activeAnalysisTable = getActiveAnalysisIDTable(project,modelList)
     for k = 2:numel(C)
         analysisFields = intersect(analysisFields, C{k});
     end
+    
     analysisFields = setdiff(analysisFields,'parameters');
+
+    if length(analysisFields) == 0 
+        error('One of the analysis you choosen (by default the most recent ones in the analysis slot) does not entail any analysis.')
+    end
     
     % build table
     activeAnalysisTable = struct();
-    for f = analysisFields'
+    for f = analysisFields'      
         activeAnalysisTable.(string(f)) = structfun(@(x) x.analysis.active.(string(f)).analysisId, filteredModels, 'UniformOutput', true);
     end
     
